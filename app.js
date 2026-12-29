@@ -96,6 +96,23 @@ function aller(v) { vue = VUES[v] ? v : 'stock'; history.replaceState(null, '', 
 const EN_STOCK = ['stock', 'transit', 'ailleurs'];
 const ordreTaille = t => { const l = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], k = (/\(([A-Z]+)\)/.exec(t) || [, t])[1]; if (l.includes(k)) return l.indexOf(k);
   const m = /^(\d+(?:\.\d+)?)(?:\s+(\d)\/(\d))?/.exec(t); return m ? Number(m[1]) + (m[2] ? m[2] / m[3] : 0) : 999; };
+// Le défaut est écrit à la fin du nom dans Stock : REP BOX, BOX DAMAGED, USED…
+const RX_DEFAUT = /\s*\(?\b(pas de box|no box|rep(?:lace(?:ment)?)? ?box|box|damaged|used|fake|bo[iî]te|d[ée]faut)(?![\wé]).*$/i;
+const NOMS_DEFAUT = [[/^rep(lace(ment)?)? ?box$/i, 'Boîte de remplacement'], [/^(box damaged|damaged box)$/i, 'Boîte abîmée'], [/^no box$/i, 'Sans boîte'], [/^used$/i, 'Paire déjà portée'], [/^fake$/i, 'Signalée comme fausse']];
+function defaut(p) {
+  const m = RX_DEFAUT.exec(p.nom || '');
+  if (!m) return '';
+  const t = m[0].trim().replace(/^\(|\)$/g, ''), f = NOMS_DEFAUT.find(([x]) => x.test(t));
+  return f ? `${f[1]} (${t})` : t;
+}
+// Une étiquette par taille et par emplacement.
+const groupe = p => p.statut === 'transit' ? 'transit' : p.statut !== 'ailleurs' ? '' : /\bhome\b/.test(plat(p.loc)) ? 'home' : /\bselect\b/.test(plat(p.loc)) ? 'select' : 'ailleurs';
+const RANG_GROUPE = ['', 'home', 'select', 'ailleurs', 'transit'];
+function legende() {
+  const l = pairesFiltrees(), g = new Set(l.map(groupe));
+  const x = [[l.some(defaut), 'defaut', 'Défaut'], [g.has('home'), 'home', 'Home'], [g.has('select'), 'select', 'Select'], [g.has('transit') || g.has('ailleurs'), 'transit', g.has('ailleurs') ? 'Transit ou ailleurs' : 'Transit']].filter(y => y[0]);
+  return x.length ? `<p class="legende petit"><span><i></i>Bon état</span>${x.map(y => `<span><i class="${y[1]}"></i>${y[2]}</span>`).join('')}</p>` : '';
+}
 function pairesFiltrees() {
   const mots = plat(filtre.texte).split(/\s+/).filter(Boolean);
   return etat.paires.filter(p => {
@@ -109,15 +126,17 @@ function listeModeles() {
   const g = new Map();
   pairesFiltrees().forEach(p => { const k = p.sku || p.modele; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
   if (!g.size) return `<div class="vide"><h2>Aucune paire ici</h2><p>Change la recherche ou le filtre.</p></div>`;
-  return [...g].sort((a, b) => b[1].length - a[1].length || a[1][0].modele.localeCompare(b[1][0].modele)).map(([k, l]) => {
+  return legende() + [...g].sort((a, b) => b[1].length - a[1].length || a[1][0].modele.localeCompare(b[1][0].modele)).map(([k, l]) => {
     const t = new Map();
-    l.forEach(p => { const c = p.taille + '|' + (p.statut === 'transit' ? 't' : p.statut === 'ailleurs' ? 'a' : 's'); if (!t.has(c)) t.set(c, []); t.get(c).push(p); });
+    l.forEach(p => { const c = p.taille + '|' + groupe(p); if (!t.has(c)) t.set(c, []); t.get(c).push(p); });
     return `<article class="modele">${vignette(l[0].sku, l[0].marque)}
-      <div class="entre"><div><h3>${E(l[0].modele)}</h3><p class="gris petit">${E(l[0].marque)} <span class="code">${E(l[0].sku)}</span></p></div><p class="code">${pluriel(l.length, 'paire')}</p></div>
-      <div class="tailles">${[...t].sort((a, b) => ordreTaille(a[0].split('|')[0]) - ordreTaille(b[0].split('|')[0])).map(([c, x]) => {
-        const st = x[0].statut, tr = st === 'transit' ? 'transit' : st === 'ailleurs' ? 'ailleurs' : '';
-        return `<button class="etiquette ${tr ? 'transit' : ''}" data-a="taille" data-k="${E(k)}" data-t="${E(x[0].taille)}" data-s="${tr}" aria-label="Taille ${E(x[0].taille)}, ${pluriel(x.length, 'paire')}${tr === 'transit' ? ' en transit' : tr ? ' hors Stock' : ''}">
-          <strong>${E((/\(([A-Z]+)\)/.exec(x[0].taille) || [, x[0].taille])[1] || '?')}</strong><span>${tr ? tr + (x.length > 1 ? ' ×' + x.length : '') : '×' + x.length}</span></button>`;
+      <div class="entre"><div><h3>${E(l[0].modele.replace(RX_DEFAUT, ''))}</h3><p class="gris petit">${E(l[0].marque)} <span class="code">${E(l[0].sku)}</span></p></div><p class="code">${pluriel(l.length, 'paire')}</p></div>
+      <div class="tailles">${[...t].sort((a, b) => ordreTaille(a[0].split('|')[0]) - ordreTaille(b[0].split('|')[0]) || RANG_GROUPE.indexOf(groupe(a[1][0])) - RANG_GROUPE.indexOf(groupe(b[1][0]))).map(([c, x]) => {
+        // Blanche dès qu'une paire est en bon état ; orange si toutes ont un défaut.
+        const g = groupe(x[0]), nd = x.filter(defaut).length, cl = [g === 'ailleurs' ? 'transit' : g, nd === x.length && !['home', 'select'].includes(g) ? 'defaut' : nd ? 'avec-defaut' : ''].join(' ');
+        const lieu = { transit: ' en transit', home: ' à la maison', select: ' en select', ailleurs: ' hors Stock' }[g] || '';
+        return `<button class="etiquette ${cl}" data-a="taille" data-k="${E(k)}" data-t="${E(x[0].taille)}" data-s="${g}" aria-label="Taille ${E(x[0].taille)}, ${pluriel(x.length, 'paire')}${lieu}${nd ? ', dont ' + nd + ' avec défaut' : ''}">
+          <strong>${E((/\(([A-Z]+)\)/.exec(x[0].taille) || [, x[0].taille])[1] || '?')}</strong><span>${g ? g + (x.length > 1 ? ' ×' + x.length : '') : '×' + x.length}</span></button>`;
       }).join('')}</div></article>`;
   }).join('');
 }
@@ -134,11 +153,13 @@ function vueStock() {
     <div id="liste">${listeModeles()}</div>`;
 }
 function panneauTaille(k, taille, transit) {
-  const l = pairesFiltrees().filter(p => (p.sku || p.modele) === k && p.taille === taille && (['transit', 'ailleurs'].includes(p.statut) ? p.statut : '') === transit);
-  ouvrir(E(l[0].modele) + ', ' + E(taille), l.map(p => {
+  const l = pairesFiltrees().filter(p => (p.sku || p.modele) === k && p.taille === taille && groupe(p) === transit)
+    .sort((a, b) => !!defaut(a) - !!defaut(b));
+  ouvrir(E(l[0].modele.replace(RX_DEFAUT, '')) + ', ' + E(taille), l.map(p => {
     const i = etat.paires.indexOf(p), age = p.achat ? Math.floor((Date.now() - p.achat) / 864e5) : null;
     return `<div class="ligne"><h3 class="code">${E(p.code || 'Sans code')}</h3>
-      <p class="petit gris">${E(p.loc)}${p.com ? ', ' + E(p.com) : ''}</p>
+      ${defaut(p) ? `<p class="note-defaut">Défaut : ${E(defaut(p))}</p>` : ''}
+      <p class="petit gris">${E(p.loc)}</p>${p.com && !plat(defaut(p)).includes(plat(p.com)) ? `<p class="petit">Commentaire : ${E(p.com)}</p>` : ''}
       <p class="petit">${p.achat ? `Achetée le ${jour(p.achat)}, il y a ${pluriel(age, 'jour')}` : 'Date d\'achat inconnue'}${p.cout != null ? `, ${euros(p.cout)} HT` : ''}</p>
       ${p.ordre ? `<p class="petit gris">Commande ${E(p.ordre)}</p>` : ''}
       ${p.statut === 'vendue' ? '<p class="petit">Déjà vendue dans societe, pas encore cochée dans Stock.</p>' : p.ligne ? '' : '<p class="petit rouge">Pas en INSTOCK dans societe : la vente ne peut pas être inscrite.</p>'}

@@ -1,5 +1,5 @@
 importScripts('donnees.js');
-const CACHE = 'stock-5';
+const CACHE = 'stock-6';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'donnees.js', 'demo.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   'barlow-latin-400-normal.woff2', 'barlow-latin-600-normal.woff2',
   'barlow-semi-condensed-latin-600-normal.woff2', 'barlow-semi-condensed-latin-700-normal.woff2'];
