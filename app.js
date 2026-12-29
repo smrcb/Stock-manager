@@ -8,7 +8,7 @@ const plat = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const isoLocal = t => { const d = new Date(t); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 
 let connexion = null, demo = false, etat = null, erreur = '', charge = false, vue = 'stock';
-const filtreV = { texte: '', mois: '', lieu: '', max: 60 };
+const filtreV = { origine: '', texte: '', mois: '', lieu: '', max: 60 };
 const filtre = { texte: '', lieu: 'tout', marque: '', ignores: false };
 let envoi = { codes: [], label: null, bon: null, note: '', cherche: '' };
 
@@ -222,15 +222,15 @@ const vignette = (sku, marque) => etat.photos[sku] ? `<img class="photo" src="${
   : `<div class="photo" aria-hidden="true">${E((marque || '?').slice(0, 2).toUpperCase())}</div>`;
 function listeVentes() {
   const mots = plat(filtreV.texte).split(/\s+/).filter(Boolean);
-  const l = (etat.ventes || []).filter(v => (!filtreV.mois || (v.date && isoLocal(v.date).slice(0, 7) === filtreV.mois)) && (!filtreV.lieu || plat(v.lieu) === filtreV.lieu)
+  const l = (etat.ventes || []).filter(v => (!filtreV.origine || v.origine === filtreV.origine) && (!filtreV.mois || (v.date && isoLocal(v.date).slice(0, 7) === filtreV.mois)) && (!filtreV.lieu || plat(v.lieu) === filtreV.lieu)
     && mots.every(m => plat([v.code, v.nom, v.marque, v.sku, v.taille, v.lieu].join(' ')).includes(m)));
-  if (!l.length) return '<div class="vide"><h2>Aucune vente ici</h2><p>Le détail remonte à 90 jours. Change la recherche ou le mois.</p></div>';
+  if (!l.length) return '<div class="vide"><h2>Aucune vente ici</h2><p>Le détail remonte à 90 jours. Change la recherche ou les filtres.</p></div>';
   let j = '';
   return l.slice(0, filtreV.max).map(v => {
     const d = v.date ? new Date(v.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date inconnue';
     const g = v.prix != null && v.cout != null ? v.prix - v.cout : null, t = d !== j ? `<h2 class="jour">${d}</h2>` : ''; j = d;
     return `${t}<article class="vente">${vignette(v.sku, v.marque)}<div><h3>${E(v.nom)}</h3><p class="petit"><span class="code">${E(v.code || 'Sans code')}</span></p>
-      <p class="petit gris">Taille ${E(v.taille)}${v.lieu ? ', ' + E(v.lieu) : ''}</p>${v.ecart ? `<button class="bouton" style="margin-top:7px" data-a="vendre-ecart" data-id="${E(v.ecart)}">Inscrire dans societe</button>` : ''}</div>
+      <p class="petit gris">Taille ${E(v.taille)}${v.lieu ? ', ' + E(v.lieu) : ''}${v.origine === 'moi' && !filtreV.origine ? ', ma vente' : ''}</p>${v.ecart ? `<button class="bouton" style="margin-top:7px" data-a="vendre-ecart" data-id="${E(v.ecart)}">Inscrire dans societe</button>` : ''}</div>
       <div class="montant"><strong>${v.prix != null ? euros(v.prix) : 'Sans prix'}</strong>${g != null ? `<span class="petit ${g < 0 ? 'rouge' : 'vert'}">${g < 0 ? '−' : '+'}${euros(Math.abs(g))}</span>` : ''}</div></article>`;
   }).join('') + (l.length > filtreV.max ? `<div class="actions"><button class="bouton" data-a="plus-ventes">Afficher plus de ventes (${l.length - filtreV.max})</button></div>` : '');
 }
@@ -241,15 +241,26 @@ function vueVentes() {
     `<div class="outils trois"><input type="search" id="recherche-ventes" placeholder="Modèle, code, taille" aria-label="Rechercher une vente" value="${E(filtreV.texte)}">
       <select id="mois" aria-label="Mois"><option value="">90 derniers jours</option>${mois.map(x => `<option value="${x.k}" ${x.k === filtreV.mois ? 'selected' : ''}>${nomMois(x.k)}</option>`).join('')}</select>
       <select id="lieu-vente" aria-label="Lieu de vente"><option value="">Tous les sites</option>${lieux.map(([k, t]) => `<option value="${E(k)}" ${k === filtreV.lieu ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></div>
+    ${(etat.ventes || []).some(v => v.origine) ? `<div class="filtres" style="margin-top:6px">${[['', 'Toutes'], ['moi', 'Mes ventes'], ['vente', 'Onglet Vente']].map(([k, t]) => `<button data-a="origine" data-k="${k}" aria-pressed="${filtreV.origine === k}">${t}</button>`).join('')}</div>` : ''}
     ${m || !filtreV.mois ? bilanVentes(m) : ''}<div id="liste-ventes">${listeVentes()}</div>`;
 }
-function bilanVentes(m) {
-  if (!m) {
-    const l = (etat.ventes || []).filter(v => !v.ecart), c = l.filter(v => v.prix != null && v.cout != null);
+const AIDE_ORIGINE = {
+  '': 'Toutes les ventes de societe.',
+  moi: 'SOLD dans societe, sans montant dans l\'onglet Vente.',
+  vente: 'SOLD dans societe, avec un montant dans l\'onglet Vente.'
+};
+function bilanVentes(mois) {
+  let m;
+  if (mois && mois.moi) {
+    const t = filtreV.origine ? [mois[filtreV.origine]] : [mois.moi, mois.vente];
+    m = t.reduce((a, x) => ({ n: a.n + x.n, ca: a.ca + x.ca, pnl: a.pnl + x.pnl, inconnus: a.inconnus + x.inconnus }), { n: 0, ca: 0, pnl: 0, inconnus: 0 });
+  } else if (mois) m = mois;
+  else {
+    const l = (etat.ventes || []).filter(v => !v.ecart && (!filtreV.origine || v.origine === filtreV.origine)), c = l.filter(v => v.prix != null && v.cout != null);
     m = { n: l.length, ca: l.reduce((a, v) => a + (v.prix || 0), 0), pnl: c.reduce((a, v) => a + v.prix - v.cout, 0), inconnus: l.length - c.length };
   }
   return `<p class="bilan"><strong>${pluriel(m.n, 'vente')}</strong> <span>${euros(m.ca)} de ventes</span> <span class="${m.pnl < 0 ? 'rouge' : 'vert'}">${euros(m.pnl)} de bénéfice</span></p>
-    <p class="petit gris">Tous sites confondus, sans les ventes pas encore inscrites.${m.inconnus ? ` Bénéfice sans ${pluriel(m.inconnus, 'vente')} dont le prix d'achat ou de vente manque.` : ''}</p>`;
+    <p class="petit gris">${AIDE_ORIGINE[filtreV.origine]} Tous sites confondus, sans les ventes à inscrire.${m.inconnus ? ` Bénéfice sans ${pluriel(m.inconnus, 'vente')} dont le prix d'achat ou de vente manque.` : ''}</p>`;
 }
 
 /* Envoi */
@@ -355,6 +366,7 @@ const actions = {
     message(r.avertissement || (r.faits ? `${pluriel(r.trouves, 'photo trouvée', 'photos trouvées')} sur ${pluriel(r.faits, 'modèle cherché', 'modèles cherchés')}.${r.restants ? ' Il en reste ' + r.restants + '.' : ''}` : 'Rien de nouveau à chercher.'), true);
     await actualiser();
   }),
+  origine: b => { filtreV.origine = b.dataset.k; filtreV.max = 60; dessiner(); },
   'plus-ventes': () => { filtreV.max += 60; $('#liste-ventes').innerHTML = listeVentes(); },
   demo: async () => { demo = true; etat = null; await actualiser(); },
   'quitter-demo': () => { demo = false; etat = null; envoi = { codes: [], label: null, bon: null, note: '', cherche: '' }; dessiner(); },

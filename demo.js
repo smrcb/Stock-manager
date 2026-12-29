@@ -17,7 +17,7 @@ function donneesDemo() {
   })));
   const e = (type, code, nom, taille, plus) => Object.assign({ id: type + '|' + code, type, code, nom, taille, sku: '', ignore: false }, plus);
   const ventes = [['NYC cream cream', 'NYCCC-415-16', '41.5', 121, 104, 'StockX', 1], ['Mind 001 Slide Purple Smoke', 'MIND0SPS-41-1', '41', 88.4, 71.5, 'Alias', 1], ['XT-6 Black Coffee', 'XT-6BC-3913-8', '39 1/3', 160.9, 112.47, 'Woovin', 3], ['LX Old Skool 36 Pearlized', 'LXOS3P-445-1', '44.5', 55, 58, 'StockX', 6]]
-    .map(([nom, code, taille, prix, cout, lieu, d]) => ({ nom, code, taille, prix, cout, lieu, marque: '', sku: '', date: t - d * j, ligne: 1 }));
+    .map(([nom, code, taille, prix, cout, lieu, d]) => ({ nom, code, taille, prix, cout, lieu, marque: '', sku: '', date: t - d * j, ligne: 1, origine: lieu === 'Woovin' ? 'moi' : 'vente' }));
   return {
     maj: t, paires, photos: {}, ventes, mois: [], manquants: [],
     ecarts: [
