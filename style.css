@@ -1,0 +1,98 @@
+@font-face{font-family:Barlow;font-weight:400;src:url(barlow-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Etiquette;font-weight:600;src:url(barlow-semi-condensed-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Etiquette;font-weight:700;src:url(barlow-semi-condensed-latin-700-normal.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light dark;--fond:#E4E9EE;--surface:#F3F6F8;--papier:#fff;--encre:#16263A;--gris:#53647A;--trait:#C6D0DA;--bleu:#1B4FD0;--sur-bleu:#fff;--rouge:#BE2B1E;--vert:#14704A}
+@media(prefers-color-scheme:dark){:root{--fond:#14202E;--surface:#1B2A3B;--papier:#26384D;--encre:#EDF2F7;--gris:#A3B4C6;--trait:#36495F;--bleu:#8DB0FF;--sur-bleu:#0E1A2A;--rouge:#FF9C8F;--vert:#7FD9B0}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.45 Barlow,system-ui,sans-serif;min-height:100dvh}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,h3{font-family:Etiquette,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance}
+h1{font-size:32px}h2{font-size:22px}h3{font-size:18px}
+ul{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+main{outline:none}
+.gris{color:var(--gris)}.petit{font-size:14px}.rouge{color:var(--rouge)}.vert{color:var(--vert)}
+.code{font-family:Etiquette;font-weight:600;overflow-wrap:anywhere}
+
+nav{position:fixed;z-index:5;inset:auto 0 0;display:flex;background:var(--surface);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;padding:0 2px;min-height:58px;border:0;background:none;color:var(--gris);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current]{color:var(--bleu)}
+nav b{position:absolute;top:5px;left:calc(50% + 7px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rouge);color:var(--fond);font-size:12px;line-height:19px}
+main{padding:calc(18px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom));max-width:1080px}
+.tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.tete p{margin-top:4px}
+
+.bouton{min-height:44px;padding:9px 16px;border:1px solid var(--trait);border-radius:7px;background:var(--papier);font-weight:600}
+.bouton.fort{background:var(--bleu);border-color:var(--bleu);color:var(--sur-bleu)}
+.bouton.lien{border-color:transparent;background:none;color:var(--bleu);padding-inline:6px}
+.bouton:disabled{opacity:.55;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--trait);border-radius:7px;background:var(--papier)}
+input::placeholder{color:var(--gris);opacity:1}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--bleu);flex:none;margin:0}
+label.champ{display:block;margin-top:14px;font-weight:600}label.champ>*{margin-top:5px;font-weight:400}
+label.coche{display:flex;gap:11px;align-items:center;min-height:44px}
+.outils{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:6px}
+.filtres{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.filtres button{flex:none;min-height:40px;padding:6px 14px;border:1px solid var(--trait);border-radius:7px;background:none;font-weight:600;color:var(--gris)}
+.filtres button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
+
+/* Relevé des ventes */
+.outils.trois{grid-template-columns:1fr 1fr}.outils.trois input{grid-column:1/-1}
+.bilan{display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:12px;font:600 19px/1.4 Etiquette,system-ui,sans-serif}
+.jour{font-size:18px;margin:26px 0 8px}
+.vente{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-top:1px solid var(--trait)}
+.vente .photo{width:52px;height:52px;grid-row:auto}.vente h3{font-size:17px}
+.montant{text-align:right;font-family:Etiquette}.montant strong{display:block;font-size:18px}.montant span{font-weight:600}
+
+/* Le modèle, puis ses tailles comme des étiquettes de boîte */
+.modele{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;padding:16px 0;border-top:1px solid var(--trait)}
+.photo{width:64px;height:64px;border-radius:5px;background:#fff;object-fit:contain;display:grid;place-items:center;color:#53647A;font:700 19px Etiquette;grid-row:1/3}
+.tailles{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.etiquette{position:relative;min-width:58px;min-height:52px;padding:5px 10px 4px;border:1px solid var(--trait);border-radius:3px;background:var(--papier);text-align:center;font-family:Etiquette;box-shadow:inset 0 4px 0 var(--encre)}
+.etiquette strong{display:block;font-size:21px;line-height:1.2;margin-top:3px;white-space:nowrap}
+.etiquette span{font-size:13px;color:var(--gris);font-weight:600}
+.etiquette.transit{background:none;border-style:dashed;border-color:var(--gris);box-shadow:none}
+
+.ligne{padding:14px 0;border-top:1px solid var(--trait)}
+.ligne.choix{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0}
+.entre{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+section{margin-top:26px}section>h2{margin-bottom:4px}section>p{margin-bottom:10px;max-width:68ch}
+.vide{padding:34px 0;max-width:56ch}.vide p{margin-top:6px}
+.depot{display:block;margin-top:12px;padding:16px;border:2px dashed var(--trait);border-radius:7px;cursor:pointer}
+.depot.sur,.depot.plein{border-color:var(--bleu)}
+.depot input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.depot:focus-within{outline:3px solid var(--bleu);outline-offset:2px}
+.choisis{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.choisis button{min-height:40px;padding:5px 11px;border:1px solid var(--trait);border-radius:3px;background:var(--papier)}
+.resultats{max-height:300px;overflow:auto}
+.resultats button{display:block;width:100%;min-height:50px;text-align:left;padding:8px 4px;border:0;border-top:1px solid var(--trait);background:none}
+.alerte{padding:12px 14px;border-left:4px solid var(--rouge);background:var(--surface);margin-bottom:14px}
+
+dialog{width:100%;max-width:none;max-height:90dvh;margin:auto 0 0;border:0;border-radius:14px 14px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));background:var(--surface);color:var(--encre);overflow:auto}
+dialog::backdrop{background:rgb(10 20 32/.5)}
+dialog .fermer{flex:none;margin:-8px -8px 0 0}
+#message{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));padding:13px 16px;border-radius:7px;background:var(--encre);color:var(--fond);font-weight:600;display:none}
+#message.la{display:block}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.connexion{max-width:520px;margin:4vh auto 0}
+
+@media(min-width:820px){
+  nav{inset:0 auto 0 0;width:196px;flex-direction:column;border-top:0;border-right:1px solid var(--trait);padding:20px 12px;gap:4px}
+  nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 12px;font-size:16px;border-radius:7px}
+  nav button[aria-current]{background:var(--papier)}
+  nav b{position:static;margin-left:auto}
+  nav button:last-child{margin-top:auto}
+  body.connecte main{margin-left:196px;padding:30px 40px 60px}
+  .outils.trois{grid-template-columns:1fr 190px 170px}.outils.trois input{grid-column:auto}
+  .modele{grid-template-columns:84px 1fr;gap:4px 20px}.photo{width:84px;height:84px}
+  dialog{width:440px;height:100dvh;max-height:none;margin:0 0 0 auto;border-radius:0;padding:26px}
+  #message{left:auto;right:28px;bottom:28px;max-width:420px}
+  .etiquette:hover,.bouton:hover:not(.fort,.lien,:disabled){border-color:var(--encre)}
+}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:monte .18s ease-out}@keyframes monte{from{translate:0 24px;opacity:.4}}}

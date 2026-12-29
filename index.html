@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Stock</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stock">
+<meta name="theme-color" content="#E4E9EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14202E" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="vue" tabindex="-1"></main>
+<dialog id="panneau" aria-labelledby="titre-panneau"></dialog>
+<div id="message" role="status" aria-live="polite"></div>
+<script src="donnees.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
