@@ -1,5 +1,5 @@
 importScripts('donnees.js');
-const CACHE = 'stock-7';
+const CACHE = 'stock-8';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'donnees.js', 'demo.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));

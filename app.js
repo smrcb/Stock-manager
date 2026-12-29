@@ -251,7 +251,7 @@ function listeVentes() {
     const d = v.date ? new Date(v.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date inconnue';
     const g = v.prix != null && v.cout != null ? v.prix - v.cout : null, t = d !== j ? `<h2 class="jour">${d}</h2>` : ''; j = d;
     return `${t}<article class="vente">${vignette(v.sku, v.marque)}<div><h3>${E(v.nom)}</h3><p class="petit"><span class="code">${E(v.code || 'Sans code')}</span></p>
-      <p class="petit gris">Taille ${E(v.taille)}${v.lieu ? ', ' + E(v.lieu) : ''}${v.origine === 'moi' && !filtreV.origine ? ', ma vente' : ''}</p>${v.ecart ? `<button class="bouton" style="margin-top:7px" data-a="vendre-ecart" data-id="${E(v.ecart)}">Inscrire dans societe</button>` : ''}</div>
+      <p class="petit gris">Taille ${E(v.taille)}${v.lieu ? ', ' + E(v.lieu) : ''}${v.origine === 'moi' && !filtreV.origine ? ', mise à la main' : ''}</p>${v.ecart ? `<button class="bouton" style="margin-top:7px" data-a="vendre-ecart" data-id="${E(v.ecart)}">Inscrire dans societe</button>` : ''}</div>
       <div class="montant"><strong>${v.prix != null ? euros(v.prix) : 'Sans prix'}</strong>${g != null ? `<span class="petit ${g < 0 ? 'rouge' : 'vert'}">${g < 0 ? '−' : '+'}${euros(Math.abs(g))}</span>` : ''}</div></article>`;
   }).join('') + (l.length > filtreV.max ? `<div class="actions"><button class="bouton" data-a="plus-ventes">Afficher plus de ventes (${l.length - filtreV.max})</button></div>` : '');
 }
@@ -262,13 +262,13 @@ function vueVentes() {
     `<div class="outils trois"><input type="search" id="recherche-ventes" placeholder="Modèle, code, taille" aria-label="Rechercher une vente" value="${E(filtreV.texte)}">
       <select id="mois" aria-label="Mois"><option value="">90 derniers jours</option>${mois.map(x => `<option value="${x.k}" ${x.k === filtreV.mois ? 'selected' : ''}>${nomMois(x.k)}</option>`).join('')}</select>
       <select id="lieu-vente" aria-label="Lieu de vente"><option value="">Tous les sites</option>${lieux.map(([k, t]) => `<option value="${E(k)}" ${k === filtreV.lieu ? 'selected' : ''}>${E(t)}</option>`).join('')}</select></div>
-    ${(etat.ventes || []).some(v => v.origine) ? `<div class="filtres" style="margin-top:6px">${[['', 'Toutes'], ['moi', 'Mes ventes'], ['vente', 'Onglet Vente']].map(([k, t]) => `<button data-a="origine" data-k="${k}" aria-pressed="${filtreV.origine === k}">${t}</button>`).join('')}</div>` : ''}
+    ${(etat.ventes || []).some(v => v.origine) ? `<div class="filtres" style="margin-top:6px">${[['', 'Toutes'], ['moi', 'Mises à la main'], ['vente', 'Prix de l\'onglet Vente']].map(([k, t]) => `<button data-a="origine" data-k="${k}" aria-pressed="${filtreV.origine === k}">${t}</button>`).join('')}</div>` : (etat.ventes || []).length || !etat.ventes ? '<p class="alerte" style="margin-top:10px">Pour séparer tes ventes de celles de l\'onglet Vente, mets à jour le script Google : colle le dernier Code.gs, puis publie une nouvelle version.</p>' : ''}
     ${m || !filtreV.mois ? bilanVentes(m) : ''}<div id="liste-ventes">${listeVentes()}</div>`;
 }
 const AIDE_ORIGINE = {
   '': 'Toutes les ventes de societe.',
-  moi: 'SOLD dans societe, sans montant dans l\'onglet Vente.',
-  vente: 'SOLD dans societe, avec un montant dans l\'onglet Vente.'
+  moi: 'Ventes mises à la main dans societe, sans montant dans l\'onglet Vente.',
+  vente: 'Ventes dont le montant est dans l\'onglet Vente.'
 };
 function bilanVentes(mois) {
   let m;
